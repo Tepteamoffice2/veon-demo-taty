@@ -1,0 +1,42 @@
+---
+import "../styles/fonts.css";
+import "../styles/tokens.css";
+import "../styles/global.css";
+import displayCyr from "../assets/fonts/geologica-cyrillic.woff2?url";
+import displayLat from "../assets/fonts/geologica-latin.woff2?url";
+import bodyCyr from "../assets/fonts/golos-text-cyrillic.woff2?url";
+import favicon from "../assets/favicon.svg?url";
+
+interface Props { lang: string; title: string; description: string; canonical?: string; }
+const { lang, title, description, canonical } = Astro.props;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add("js")</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="preload" as="font" type="font/woff2" href={displayCyr} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={displayLat} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={bodyCyr} crossorigin />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+    <meta name="theme-color" content="#E5C525" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:site_name" content="Татушечка" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="robots" content="noindex" />
+    <style is:global>html { overflow-x: clip; } body { overflow-x: clip; }</style>
+    <slot name="head" />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">До змісту</a>
+    <slot name="header" />
+    <main id="main"><slot /></main>
+    <slot name="footer" />
+  </body>
+</html>

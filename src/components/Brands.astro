@@ -1,0 +1,18 @@
+---
+import Section from "./Section.astro";
+import FutureLink from "./FutureLink.astro";
+import { brands } from "../data/goods";
+import { FUTURE } from "../data/shops";
+---
+<Section id="brendy" rec="R-008" class="section container">
+  <h2>Бренди, які ви&nbsp;шукаєте</h2>
+  <ul class="brands">{brands.map((b) => <li><FutureLink note={FUTURE}>{b}</FutureLink></li>)}</ul>
+</Section>
+<style is:global>
+  .brands { display: flex; flex-wrap: wrap; column-gap: .32em; margin-top: var(--s4); font: 800 clamp(1.875rem, 1.05rem + 3.9vw, 5.25rem)/1.12 var(--font-display); letter-spacing: -.035em; }
+  .brands li { display: flex; }
+  .brands li:not(:last-child)::after { content: ","; }
+  .brands .future-link { min-height: 2.75rem; padding-inline: .25rem; margin-inline: -.25rem; letter-spacing: inherit; }
+  .brands .future-link__note { letter-spacing: 0; font-family: var(--font-body); }
+  @media (hover: hover) { .brands .future-link:hover { text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: .1em; text-underline-offset: .12em; } }
+</style>

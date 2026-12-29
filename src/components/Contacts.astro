@@ -1,0 +1,58 @@
+---
+import Section from "./Section.astro";
+import { shops, contacts, tel, nbPhone, hoursText, mapUrl } from "../data/shops";
+---
+<Section id="kontakty" rec="R-007" class="section container on-dark">
+  <h2>Подзвоніть у свою точку</h2>
+  <div class="talk">
+    <div class="talk__line">
+      <p>Загальна лінія, {contacts.hours.toLowerCase()}</p>
+      {contacts.phones.map((p) => <a class="talk__phone num" href={tel(p)}>{nbPhone(p)}</a>)}
+      <p class="talk__links">
+        <a class="link" href={contacts.telegram} target="_blank" rel="noopener">Telegram</a>
+        <a class="link" href={contacts.viber}>Viber</a>
+        <a class="link" href={`mailto:${contacts.email}`}>{contacts.email}</a>
+      </p>
+      <p class="talk__note">Консультація безкоштовна. Якщо неділі в графіку точки немає, уточніть її телефоном.</p>
+    </div>
+    <ul class="points">
+      {shops.map((s) => (
+        <li class="point" data-point={s.id}>
+          <h3>{s.city}</h3>
+          <p class="point__addr"><a href={mapUrl(s)} target="_blank" rel="noopener">{s.street}<span class="visually-hidden"> (карта, нова вкладка)</span></a>{s.hint && <span>{s.hint}</span>}</p>
+          <p class="point__hours num">{hoursText(s).split(", ").map((h) => <span>{h}</span>)}</p>
+          <a class="point__tel num" href={tel(s.phone)}>{nbPhone(s.phone)}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Section>
+<style is:global>
+  .talk { display: grid; gap: var(--s5); margin-top: clamp(2rem, 1rem + 4vw, 4.5rem); }
+  .talk__line { align-self: start; }
+  .talk__line > p:first-child, .talk__note { color: var(--color-on-dark-muted); }
+  .talk__phone { display: flex; align-items: center; min-height: 3.25rem; font: 800 clamp(1.5rem, 1.3rem + .7vw, 1.75rem)/1.1 var(--font-display); text-decoration: none; white-space: nowrap; }
+  .talk__phone:hover { color: var(--color-accent); }
+  .talk__phone:active, .point__tel:active { opacity: .7; }
+  .talk__links { display: flex; flex-wrap: wrap; column-gap: var(--s3); margin-block: var(--s1); }
+  .talk__note { max-width: 24em; font-size: var(--text-small); }
+  .point { position: relative; display: grid; gap: .125rem var(--s3); padding-block: var(--s2); border-top: 1px solid var(--color-line-dark); }
+  .point:last-child { border-bottom: 1px solid var(--color-line-dark); }
+  .point h3 { font-size: 1.25rem; white-space: nowrap; }
+  .point h3::after { content: ""; display: inline-block; width: .6em; height: .6em; margin-left: .5em; border-radius: var(--round); background: var(--color-accent); transform: scale(0); transition: transform var(--dur) var(--ease-out); }
+  .point.is-on h3::after { transform: none; }
+  .point__addr a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: .25em; text-decoration-color: var(--color-on-dark-muted); }
+  .point__addr a:hover { text-decoration-color: var(--color-accent); }
+  .point__addr span:not(.visually-hidden) { display: block; color: var(--color-on-dark-muted); font-size: var(--text-small); }
+  .point__hours { color: var(--color-on-dark-muted); font-size: var(--text-small); }
+  .point__hours span { display: inline-block; margin-right: .75em; white-space: nowrap; }
+  .point__tel { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); margin-top: .5rem; padding-inline: var(--s2); border-radius: var(--radius); background: var(--color-accent); color: var(--color-ink); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .point__tel:hover { background: var(--color-bg); }
+  @media (min-width: 48rem) {
+    .point { grid-template-columns: 11.5rem minmax(0, 1fr) 9.5rem auto; align-items: center; padding-block: .625rem; }
+    .point__hours span { display: block; margin: 0; }
+    .point__tel { margin: 0; background: none; color: var(--color-accent); padding-inline: 0; }
+    .point__tel:hover { background: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
+  }
+  @media (min-width: 75rem) { .talk { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: clamp(3rem, 7vw, 7rem); } }
+</style>

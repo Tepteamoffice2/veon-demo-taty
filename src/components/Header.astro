@@ -1,0 +1,76 @@
+---
+import FutureLink from "./FutureLink.astro";
+import logo from "../assets/logo.svg?url";
+import { contacts, tel, nbPhone, FUTURE } from "../data/shops";
+const nav = [["napriamy", "Напрями"], ["markuvannia", "Маркування"], ["mashynky", "Машинки"], ["otrymannia", "Отримання"], ["kontakty", "Магазини"]];
+const phone = contacts.phones[0];
+---
+<div class="sentinel" aria-hidden="true"></div>
+<header class="header">
+  <div class="header__in container">
+    <a class="tab" href="#hero" aria-label="Татушечка, на початок сторінки"><img src={logo} width="144" height="52" alt="" /></a>
+    <nav class="nav" aria-label="Головна навігація">
+      <FutureLink note={FUTURE} class="nav__item">Каталог</FutureLink>
+      {nav.map(([id, name]) => <a class="nav__item" href={`#${id}`}>{name}</a>)}
+    </nav>
+    <a class="phone num" href={tel(phone)}><span class="phone__long">{nbPhone(phone)}</span><span class="phone__short">Подзвонити</span></a>
+    <details class="menu">
+      <summary>Меню</summary>
+      <nav class="menu__panel" aria-label="Меню">
+        {nav.map(([id, name]) => <a href={`#${id}`}>{name}</a>)}
+        <FutureLink note={FUTURE}>Каталог</FutureLink>
+        <FutureLink note={FUTURE}>Акції</FutureLink>
+      </nav>
+    </details>
+  </div>
+</header>
+<style>
+  .sentinel { position: absolute; top: 0; height: 2rem; width: 1px; }
+  .header { position: fixed; inset: 0 0 auto; z-index: 30; height: var(--header-h); }
+  .header::before { content: ""; position: absolute; inset: 0; background: var(--color-bg); opacity: 0; transition: opacity 200ms var(--ease-out); }
+  .header:has(.menu[open])::before, .header:global(.is-stuck)::before { opacity: 1; }
+  .header__in { position: relative; display: flex; align-items: center; gap: var(--s3); height: 100%; }
+  .tab { align-self: flex-start; display: grid; align-items: end; padding: 2rem var(--s2) .625rem; height: 6.25rem; background: var(--color-ink); border-radius: 0 0 var(--radius) var(--radius); transition: transform 240ms var(--ease-out); --focus: var(--color-ink); }
+  .tab img { width: 8.5rem; height: auto; }
+  .header:global(.is-stuck) .tab { transform: translateY(-1.75rem); }
+  .nav { display: none; margin-inline: auto; }
+  .nav :global(.nav__item) { display: inline-flex; align-items: center; min-height: var(--tap); padding-inline: .875rem; font-weight: 600; white-space: nowrap; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .35em; }
+  .nav a:active { opacity: .7; }
+  .phone { margin-left: auto; display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; white-space: nowrap; text-decoration: none; }
+  .phone:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .35em; }
+  .phone:active { opacity: .7; }
+  .phone__long { display: none; }
+  .menu summary { display: flex; align-items: center; min-height: var(--tap); padding-inline: var(--s2); border-radius: var(--radius); background: var(--color-ink); color: var(--color-bg); font-weight: 600; cursor: pointer; list-style: none; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu summary:hover { background: color-mix(in srgb, var(--color-ink) 84%, var(--color-bg)); }
+  .menu__panel { position: absolute; inset: calc(100% + .0625rem) 0 auto; max-height: calc(100dvh - var(--header-h)); overflow-y: auto; padding: 2.5rem var(--gutter) var(--s4); display: grid; background: var(--color-bg); border-bottom: 3px solid var(--color-ink); }
+  .menu__panel > :global(*) { min-height: 3.5rem; display: flex; align-items: center; font: 800 1.5rem/1.1 var(--font-display); text-decoration: none; }
+  .menu__panel > :global(.future-link) { color: var(--color-muted); }
+  .menu[open] { --focus: var(--color-ink); }
+  @media (max-width: 47.99rem) {
+    .tab { height: 5.5rem; padding-inline: .75rem; }
+    .tab img { width: 6.75rem; }
+    .header:has(.menu[open]) .tab, .header:global(.is-stuck) .tab { transform: translateY(-1rem); }
+    .header__in { gap: var(--s2); }
+  }
+  @media (min-width: 64rem) {
+    .menu { display: none; }
+    .nav { display: flex; }
+    .nav :global(.future-link) { display: none; }
+    .phone { margin-left: 0; }
+    .phone__long { display: inline; }
+    .phone__short { display: none; }
+  }
+  @media (max-width: 74.99rem) and (min-width: 64rem) { .nav :global(.nav__item) { padding-inline: .5rem; } }
+  @media (min-width: 75rem) { .nav :global(.future-link) { display: inline-flex; } }
+</style>
+<script>
+  const header = document.querySelector<HTMLElement>(".header")!;
+  new IntersectionObserver(([e]) => header.classList.toggle("is-stuck", !e.isIntersecting)).observe(document.querySelector(".sentinel")!);
+  const menu = document.querySelector<HTMLDetailsElement>(".menu")!;
+  const summary = menu.querySelector("summary")!;
+  menu.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) menu.open = false; });
+  document.addEventListener("click", (e) => { if (!menu.contains(e.target as Node)) menu.open = false; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { menu.open = false; summary.focus(); } });
+</script>

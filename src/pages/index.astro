@@ -1,0 +1,45 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Crafts from "../components/Crafts.astro";
+import Marking from "../components/Marking.astro";
+import Machines from "../components/Machines.astro";
+import Brands from "../components/Brands.astro";
+import Delivery from "../components/Delivery.astro";
+import Contacts from "../components/Contacts.astro";
+import Footer from "../components/Footer.astro";
+import { shops, contacts, socials } from "../data/shops";
+
+const title = "Татушечка — тату-магазин: машинки, картриджі, фарби";
+const description = "Товари для тату, перманентного макіяжу, брів і пірсингу. 11 точок у 9 містах, безкоштовний самовивіз, Нова пошта 1–2 дні.";
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((d) => `https://schema.org/${d}`);
+const ld = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization", "@id": "#org", name: "Татушечка", email: contacts.email, telephone: contacts.phones,
+      sameAs: [...socials.map((s) => s.url), contacts.telegram],
+    },
+    ...shops.map((s) => ({
+      "@type": "Store", "@id": `#${s.id}`, parentOrganization: { "@id": "#org" },
+      name: s.pickup ? "Татушечка, пункт самовивозу" : `Татушечка, ${s.city}`,
+      telephone: s.phone,
+      address: { "@type": "PostalAddress", streetAddress: s.hint && !s.pickup ? `${s.street} (${s.hint})` : s.street, addressLocality: s.city, addressCountry: "UA" },
+      openingHoursSpecification: s.slots.map((x) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: x.days.map((d) => DAYS[d]), opens: x.open, closes: x.close })),
+    })),
+  ],
+};
+---
+<Base lang="uk" title={title} description={description}>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+  <Header slot="header" />
+  <Hero />
+  <Crafts />
+  <Marking />
+  <Machines />
+  <Brands />
+  <Delivery />
+  <Contacts />
+  <Footer slot="footer" />
+</Base>

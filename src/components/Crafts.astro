@@ -1,0 +1,59 @@
+---
+import Section from "./Section.astro";
+import FutureLink from "./FutureLink.astro";
+import { crafts } from "../data/goods";
+import { contacts, FUTURE } from "../data/shops";
+---
+<Section id="napriamy" rec="R-003" class="section container">
+  <h2>З чим ви працюєте?</h2>
+  <div class="crafts">
+    {crafts.map((c, i) => (
+      <div class:list={["craft", i === 0 && "is-on"]} style={`--row:${i + 1}`}>
+        <h3><button type="button" aria-expanded={i === 0 ? "true" : "false"} aria-controls={`craft-${c.id}`}>{c.name}</button></h3>
+        <div class="craft__panel" id={`craft-${c.id}`}>
+          <ul>{c.items.map((x) => <li><FutureLink note={FUTURE}>{x}</FutureLink></li>)}</ul>
+          <p>Не знаєте, що обрати? Консультація безкоштовна. <a class="link link--in" href={contacts.telegram} target="_blank" rel="noopener">Написати в Telegram</a></p>
+        </div>
+      </div>
+    ))}
+  </div>
+</Section>
+<style is:global>
+  .crafts { margin-top: clamp(2rem, 1rem + 4vw, 4.5rem); }
+  .craft { border-top: 2px solid var(--color-ink); }
+  .craft:last-child { border-bottom: 2px solid var(--color-ink); }
+  .craft h3 { font-size: inherit; }
+  .craft button { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); width: 100%; min-height: 4.25rem; padding: .75rem 0; border: 0; background: none; color: var(--color-ink); font: 800 clamp(1.3125rem, .54rem + 3.84vw, 4rem)/1.05 var(--font-display); letter-spacing: -.03em; text-align: left; cursor: pointer; }
+  .craft button::after { content: ""; flex: none; width: .5em; height: .5em; margin-right: .1em; border-radius: var(--round); box-shadow: inset 0 0 0 3px var(--color-ink); transition: transform var(--dur) var(--ease-out); }
+  .craft.is-on button::after { box-shadow: inset 0 0 0 1em var(--color-ink); transform: scale(1.3); }
+  .craft button:hover::after { transform: scale(1.3); }
+  .craft button:active { opacity: .7; }
+  .craft__panel { padding-bottom: var(--s3); }
+  .craft__panel li .future-link { display: flex; min-height: var(--tap); font-size: 1.25rem; }
+  .craft__panel p { margin-top: var(--s2); color: var(--color-muted); max-width: 26em; }
+  .craft__panel .link { color: var(--color-ink); }
+  .js .craft:not(.is-on) .craft__panel { display: none; }
+  @media (min-width: 64rem) {
+    .crafts { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(3rem, 8vw, 8rem); grid-template-rows: repeat(4, auto) 1fr; }
+    .craft { display: contents; }
+    .craft h3 { grid-column: 1; grid-row: var(--row); border-top: 2px solid var(--color-ink); }
+    .craft:last-child h3 { border-bottom: 2px solid var(--color-ink); }
+    .craft button { min-height: 7rem; font-size: clamp(2.5rem, 4vw, 4rem); }
+    .js .craft:not(.is-on) button { color: var(--color-muted); }
+    .js .craft button:hover { color: var(--color-ink); }
+    .craft__panel { grid-column: 2; grid-row: var(--row); padding: 0; }
+    .js .craft__panel { grid-row: 1 / -1; min-height: 32rem; }
+    .craft__panel li { border-bottom: 1px solid var(--color-line); }
+    .craft__panel li .future-link { min-height: 3.375rem; }
+  }
+</style>
+<script>
+  const items = [...document.querySelectorAll<HTMLElement>(".craft")];
+  const wide = matchMedia("(min-width: 64rem)");
+  const set = (el: HTMLElement, on: boolean) => { el.classList.toggle("is-on", on); el.querySelector("button")!.setAttribute("aria-expanded", String(on)); };
+  items.forEach((el) => el.querySelector("button")!.addEventListener("click", () => {
+    const close = el.classList.contains("is-on") && !wide.matches;
+    items.forEach((x) => set(x, x === el && !close));
+  }));
+  wide.addEventListener("change", () => { if (wide.matches && !items.some((x) => x.classList.contains("is-on"))) set(items[0], true); });
+</script>

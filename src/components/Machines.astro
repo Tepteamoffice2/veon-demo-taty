@@ -1,0 +1,73 @@
+---
+import { Picture } from "astro:assets";
+import Section from "./Section.astro";
+import { machines, uah } from "../data/goods";
+import { contacts } from "../data/shops";
+---
+<Section id="mashynky" rec="R-005" class="section machines">
+  <div class="container machines__head">
+    <h2>Вісім машинок від 4&nbsp;856&nbsp;грн</h2>
+    <div class="machines__nav needs-js">
+      <button type="button" data-dir="-1" aria-label="Попередні машинки"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.5" /></svg></button>
+      <button type="button" data-dir="1" aria-label="Наступні машинки"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.5" /></svg></button>
+    </div>
+  </div>
+  <div class="shelf" tabindex="0" role="region" aria-label="Машинки з цінами, гортайте вбік">
+    <ul>
+      {machines.map((m) => (
+        <li class="machine">
+          <div class="machine__img">
+            <Picture src={m.img} alt={m.alt} formats={["avif"]} fallbackFormat="webp" widths={[Math.round(m.img.width * 0.32), Math.round(m.img.width * 0.62), m.img.width]} sizes={`(min-width: 48rem) ${Math.round((m.img.width / m.img.height) * 460)}px, ${Math.round((m.img.width / m.img.height) * 340)}px`} loading="lazy" decoding="async" />
+          </div>
+          <div class="machine__text">
+            <h3>{m.name.split(/(WQP-[\d-]+)/).map((x, i) => (i % 2 ? <span class="model">{x}</span> : x))}</h3>
+            <p class="machine__price num"><strong>{uah(m.price)}</strong>{m.old && <s><span class="visually-hidden">стара ціна </span>{uah(m.old)}</s>}</p>
+            <a class="link" href={contacts.telegram} target="_blank" rel="noopener" aria-label={`Запитати в Telegram про ${m.name}`}>Запитати в Telegram</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <p class="container machines__note">Ціни з сайту станом на 29.12.2026. Наявність уточніть у консультанта.</p>
+</Section>
+<style is:global>
+  .machines { background: var(--color-surface); }
+  .machines__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s3); }
+  .machines__nav { display: flex; gap: .5rem; }
+  .machines__nav button { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius); background: var(--color-ink); color: var(--color-bg); cursor: pointer; transition: opacity 160ms; }
+  .machines__nav button:hover { background: color-mix(in srgb, var(--color-ink) 84%, var(--color-bg)); }
+  .machines__nav button:active { transform: scale(.96); }
+  .machines__nav button:disabled { opacity: .35; cursor: not-allowed; }
+  .shelf { position: relative; margin-top: var(--s4); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--edge); background: var(--color-surface); scrollbar-color: var(--color-ink) transparent; scrollbar-width: thin; padding-bottom: var(--s2); outline-offset: -3px; }
+  .shelf ul { display: flex; width: max-content; padding-inline: var(--edge); }
+  .machine { display: grid; grid-template-rows: 22.5rem 1fr; width: min(74vw, 19rem); scroll-snap-align: start; }
+  .machine__img { display: flex; align-items: end; justify-content: start; padding-top: 1.25rem; border-bottom: 3px solid var(--color-ink); }
+  .machine__img picture { display: contents; }
+  .machine__img img { width: auto; height: 100%; max-width: calc(100% - 1.5rem); object-fit: contain; object-position: left bottom; mix-blend-mode: multiply; transition: transform 200ms var(--ease-out); }
+  .machine__text { display: grid; grid-template-rows: 1fr auto auto; gap: .25rem; padding: var(--s2) var(--s3) 0 0; }
+  .machine h3 { font-size: 1.1875rem; line-height: 1.25; }
+  .machine .model { white-space: nowrap; }
+  .machine__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; margin-top: .5rem; }
+  .machine__price strong { font: 800 var(--text-h3)/1.2 var(--font-display); }
+  .machine__price s { color: var(--color-muted); }
+  .machine .link { justify-self: start; }
+  .machines__note { margin-top: var(--s3); color: var(--color-muted); font-size: var(--text-small); }
+  @media (min-width: 48rem) { .machine { grid-template-rows: 30rem 1fr; width: 22rem; } }
+  @media (hover: hover) and (min-width: 48rem) and (prefers-reduced-motion: no-preference) { .machine:hover img, .machine:focus-within img { transform: translateY(-10px); } }
+</style>
+<script>
+  const shelf = document.querySelector<HTMLElement>(".shelf")!;
+  const btns = [...document.querySelectorAll<HTMLButtonElement>("[data-dir]")];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const sync = () => {
+    btns[0].disabled = shelf.scrollLeft < 8;
+    btns[1].disabled = shelf.scrollLeft + shelf.clientWidth > shelf.scrollWidth - 8;
+  };
+  btns.forEach((b) => b.addEventListener("click", () => {
+    const step = shelf.querySelector("li")!.offsetWidth;
+    shelf.scrollBy({ left: Number(b.dataset.dir) * step * Math.max(1, Math.floor(shelf.clientWidth / step) - 1), behavior: calm.matches ? "auto" : "smooth" });
+  }));
+  shelf.addEventListener("scroll", sync, { passive: true });
+  addEventListener("resize", sync);
+  sync();
+</script>

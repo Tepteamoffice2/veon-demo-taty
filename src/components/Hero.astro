@@ -1,0 +1,140 @@
+---
+import Section from "./Section.astro";
+import { shops, contacts, tel, nbPhone, hoursText, week, mapUrl } from "../data/shops";
+// Bundle geometry (design/concept.md): 3 inner circles at 115.5, 8 outer at 315, radius 94, frame 840.
+const at = (i: number) => {
+  const [r, deg] = i < 3 ? [115.5, [-90, 30, 150][i]] : [315, -90 + 7 + 45 * (i - 3)];
+  const a = (deg * Math.PI) / 180;
+  return { x: ((r * Math.cos(a)) / 840) * 100, y: ((r * Math.sin(a)) / 840) * 100 };
+};
+const full = (s: (typeof shops)[number]) => `${s.city}, ${s.street}`;
+---
+<Section id="hero" rec="R-001,R-002,SEO-R1" class="hero container">
+  <div class="hero__text">
+    <h1><span>Тату-магазин</span> <span>на 11 точок</span></h1>
+    <p class="lead">Машинки, картриджі, фарби та пігменти для перманентного макіяжу. Заберіть безкоштовно в одному з 9 міст або отримайте Новою поштою за 1–2 дні.</p>
+  </div>
+  <div class="pick">
+    <div class="select needs-js">
+      <label for="shop-select">Ваша точка</label>
+      <select id="shop-select" autocomplete="off">
+        {shops.map((s) => <option value={s.id}>{full(s)}</option>)}
+      </select>
+    </div>
+    <div class="cards">
+      {shops.map((s) => (
+        <div class="card" role="group" aria-label={full(s)} data-card={s.id}>
+          <p class="card__city">{s.city}</p>
+          <address class="card__street"><a href={mapUrl(s)} target="_blank" rel="noopener">{s.street}<span class="visually-hidden"> (карта, нова вкладка)</span></a>{s.hint && <span class="card__hint">{s.hint}</span>}</address>
+          <div class="card__hours num" data-week={week(s).join("|")}><strong>Графік роботи</strong><span>{hoursText(s)}</span></div>
+          <p class="card__note">Наявність товару уточніть телефоном</p>
+          <div class="card__act">
+            <a class="btn" href={tel(s.phone)} aria-label={`Зателефонувати: ${s.city}, ${s.street}, ${s.phone}`}>Зателефонувати</a>
+            <a class="card__phone num" href={tel(s.phone)} tabindex="-1" aria-hidden="true">{nbPhone(s.phone)}</a>
+            <a class="link" href={contacts.telegram} target="_blank" rel="noopener">Telegram</a>
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="visually-hidden" role="status" data-shop-status></p>
+  </div>
+  <fieldset class="bundle">
+    <legend class="visually-hidden">Оберіть точку: у центрі три київські, довкола інші міста</legend>
+    <div class="bundle__box">
+      {shops.map((s, i) => { const p = at(i); return (
+        <label class="needle" style={`--x:${p.x.toFixed(3)};--y:${p.y.toFixed(3)};--i:${i}`}>
+          <input type="radio" name="shop" value={s.id} checked={i === 0} autocomplete="off" aria-label={full(s)} />
+          <span class="needle__dot" aria-hidden="true">
+            <span class="full">{s.label.map((l) => <span>{l}</span>)}</span>
+            <span class="short">{s.short.map((l) => <span>{l}</span>)}</span>
+          </span>
+        </label>
+      ); })}
+    </div>
+  </fieldset>
+</Section>
+<style is:global>
+  .hero { display: grid; gap: var(--s3); padding-block: calc(var(--header-h) + 2.25rem) var(--s4); background: var(--color-accent); }
+  .hero__text { display: grid; gap: var(--s2); }
+  .hero h1 { font-size: var(--text-h1); line-height: .95; letter-spacing: -.03em; }
+  .hero h1 span { display: block; white-space: nowrap; }
+  .lead { max-width: 34em; }
+  .pick { display: grid; gap: .75rem; align-content: start; min-width: 0; }
+  .select { display: grid; gap: .25rem; }
+  .select label { font-size: var(--text-small); font-weight: 600; }
+  .select select { width: 100%; min-height: 3.25rem; padding: 0 2.75rem 0 var(--s2); border: 2px solid var(--color-ink); border-radius: var(--radius); appearance: none; background: linear-gradient(45deg, transparent 50%, var(--color-ink) 50%) right 1.5rem center / .5rem .5rem no-repeat, linear-gradient(-45deg, transparent 50%, var(--color-ink) 50%) right 1rem center / .5rem .5rem no-repeat; color: var(--color-ink); font: 600 var(--text-body)/1.2 var(--font-body); text-overflow: ellipsis; cursor: pointer; }
+  .cards { display: grid; }
+  /* All cards share one cell: the tallest one sets the height, so switching never moves the page. :has() keeps the choice working without JS; a browser without it lists all 11 cards. */
+  .card { min-width: 0; display: grid; grid-template-rows: auto auto 1fr auto; gap: .25rem; padding: var(--s2); border-radius: var(--radius); background: var(--color-bg); }
+  @supports selector(:has(*)) {
+    .card { grid-area: 1 / 1; }
+    .hero:has(input:checked) .card { visibility: hidden; opacity: 0; transform: translateY(10px); }
+  }
+  .card__city { font: 800 var(--text-h3)/1.1 var(--font-display); letter-spacing: -.01em; }
+  .card__street { font-style: normal; }
+  .card__street a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: .25em; }
+  .card__street a:hover { text-decoration-thickness: 3px; }
+  .card__hint { margin-left: .75em; color: var(--color-muted); }
+  .card__hours { font-size: var(--text-small); }
+  .card__hours > * { display: block; }
+  .card__hours strong { font-size: var(--text-body); font-weight: 600; }
+  .card__hours span { color: var(--color-muted); }
+  .card__note { font-size: var(--text-small); color: var(--color-muted); }
+  .card__act { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); margin-top: .5rem; }
+  .card__phone { display: none; }
+  .bundle { container-type: inline-size; width: 100%; max-width: 35rem; margin-inline: auto; }
+  .bundle__box { position: relative; aspect-ratio: 1; }
+  .needle { position: absolute; left: calc(50% + var(--x) * 1% - 11.19%); top: calc(50% + var(--y) * 1% - 11.19%); width: 22.38%; aspect-ratio: 1; cursor: pointer; }
+  .needle input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .needle__dot { display: grid; place-items: center; width: 100%; height: 100%; border-radius: var(--round); background: var(--color-ink); color: var(--color-bg); font-size: max(.75rem, 2.45cqi); font-weight: 600; line-height: 1.15; text-align: center; pointer-events: none; transition: transform var(--dur) var(--ease-out); }
+  .needle__dot span span { display: block; white-space: nowrap; }
+  .needle .full { display: none; }
+  @container (min-width: 25rem) { .needle .full { display: block; } .needle .short { display: none; } }
+  .needle:hover .needle__dot { transform: scale(1.03); }
+  .needle:active .needle__dot { transform: scale(.98); }
+  .needle input:checked + .needle__dot { background: var(--color-bg); color: var(--color-ink); box-shadow: inset 0 0 0 max(4px, 1cqi) var(--color-ink); transform: scale(1.055); }
+  .needle input:focus-visible + .needle__dot { outline: 3px solid var(--focus); outline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .needle { animation: gather 450ms var(--ease-out) calc(var(--i) * 20ms) backwards; }
+    @media (min-width: 64rem) { .js .needle { animation-duration: 700ms; animation-delay: calc(var(--i) * 35ms); } }
+  }
+  @keyframes gather { from { transform: translate(calc(var(--x) * -1cqi), calc(var(--y) * -1cqi)) scale(.3); opacity: 0; } 40% { opacity: 1; } }
+  @media (min-width: 48rem) {
+    .card { padding: var(--s3); }
+    .card__phone { display: inline-flex; align-items: center; min-height: var(--tap); font: 800 1.375rem/1 var(--font-display); text-decoration: none; white-space: nowrap; }
+  }
+  @media (min-width: 64rem) {
+    .hero { grid-template: auto auto / minmax(0, 1fr) min(43vw, 41rem, 100svh - 9rem); column-gap: var(--s3); row-gap: var(--s4); align-content: center; align-items: center; min-height: min(100svh, 62rem); padding-block: calc(var(--header-h) + 2.5rem) var(--s4); }
+    .hero__text { gap: var(--s3); align-self: end; }
+    .hero__text { grid-area: 1 / 1; }
+    .pick { grid-area: 2 / 1; max-width: 41rem; }
+    .bundle { grid-area: 1 / 2 / 3 / 3; max-width: none; }
+    .select { display: none; }
+  }
+</style>
+<style is:global set:html={shops.map((s) => `.hero:has(input[value="${s.id}"]:checked) [data-card="${s.id}"]`).join(",") + "{visibility:visible;opacity:1;transform:none;transition:opacity var(--dur) var(--ease-out),transform var(--dur) var(--ease-out)}"} />
+<script>
+  // Today's hours by Kyiv time. No "open now" claim: holiday hours are not published.
+  const names = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"];
+  const en = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "Europe/Kyiv" }).format(new Date());
+  const day = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(en);
+  document.querySelectorAll<HTMLElement>("[data-week]").forEach((el) => {
+    const h = el.dataset.week!.split("|")[day];
+    el.querySelector("strong")!.textContent = h ? `Сьогодні, ${names[day]}: ${h}` : `Сьогодні, ${names[day]}: графік уточніть телефоном`;
+  });
+
+  const select = document.querySelector<HTMLSelectElement>("#shop-select")!;
+  const radios = [...document.querySelectorAll<HTMLInputElement>('input[name="shop"]')];
+  const status = document.querySelector("[data-shop-status]")!;
+  const mark = (id: string) => document.querySelectorAll<HTMLElement>("[data-point]").forEach((r) => r.classList.toggle("is-on", r.dataset.point === id));
+  const choose = (id: string, say = true) => {
+    radios.forEach((r) => (r.checked = r.value === id));
+    select.value = id;
+    mark(id);
+    const card = document.querySelector(`[data-card="${id}"]`);
+    if (say && card) status.textContent = `Обрано: ${card.querySelector(".card__city")!.textContent}, ${card.querySelector(".card__street a")!.firstChild!.textContent}. ${card.querySelector("strong")!.textContent}`;
+  };
+  select.addEventListener("change", () => choose(select.value));
+  radios.forEach((r) => r.addEventListener("change", () => choose(r.value)));
+  choose(radios.find((r) => r.checked)?.value ?? radios[0].value, false);
+</script>
